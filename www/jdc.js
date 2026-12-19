@@ -33,8 +33,7 @@ box.innerHTML=`
   <p class="hint" style="margin-top:0">À deux sur la même piste. La souris part devant, le chat fait son exercice puis la poursuit. Quand il la rattrape, il appuie sur « Rattrapé » et les rôles s'inversent sur les deux téléphones.</p>
   <div class="settings">
     <label>Ton prénom<input id="jdcName" type="text" maxlength="16" placeholder="ex. Alexis"></label>
-    <label>Mode<select id="jdcMode"><option value="exo">Chat avec exercices</option><option value="simple">Chat sans exercice</option></select></label>
-    <label id="jdcNExoBox">Exercices<select id="jdcNExo"><option value="12">12 exercices, 24 manches</option><option value="10">10 exercices, 20 manches</option><option value="6">6 exercices, 12 manches</option><option value="3">3 exercices, 6 manches</option></select></label>
+    <label id="jdcNExoBox">Exercices<select id="jdcNExo"><option value="0">Sans exercice</option><option value="3" selected>3 exercices, 6 manches</option><option value="6">6 exercices, 12 manches</option><option value="10">10 exercices, 20 manches</option><option value="12">12 exercices, 24 manches</option></select></label>
     <label id="jdcRepsBox">Répétitions<input id="jdcReps" type="number" min="5" max="50" value="10"></label>
     <label id="jdcRoundsBox" hidden>Manches<input id="jdcRounds" type="number" min="2" max="40" value="6"></label>
     <label id="jdcHeadBox" hidden>Avance de la souris (s)<input id="jdcHead" type="number" min="5" max="300" value="30"></label>
@@ -81,7 +80,7 @@ box.innerHTML=`
 view.insertBefore(box,first);
 first.classList.add('jdc-hide');view.querySelector('.duo-panel:not(#jdcDuoP)').classList.add('jdc-hide');$('oDistV').closest('.stats').classList.add('jdc-hide');
 $('jdcName').value=store.get('liveName','');$('jdcName').onchange=()=>{if(window.setRunnerName)setRunnerName($('jdcName').value);else store.set('liveName',$('jdcName').value.trim())};
-const modeUI=()=>{const ex=$('jdcMode').value==='exo';$('jdcNExoBox').hidden=$('jdcRepsBox').hidden=!ex;$('jdcRoundsBox').hidden=$('jdcHeadBox').hidden=ex};$('jdcMode').onchange=modeUI;
+const withExo=()=>$('jdcNExo').value!=='0';const modeUI=()=>{const ex=withExo();$('jdcRepsBox').hidden=!ex;$('jdcRoundsBox').hidden=$('jdcHeadBox').hidden=ex};$('jdcNExo').onchange=modeUI;
 $('jdcHr').onclick=()=>$('hrconnect').onclick();
 const setMsg=t=>{$('jdcMsg').textContent=t;$('jdcMsg2').textContent=t;$('jdcNet').textContent=t};
 
@@ -99,8 +98,8 @@ function leave(){if(J.es)J.es.close();J.es=null;J.code=null;J.data=null;J.seen='
 async function enter(code){J.code=code;store.set('jdcCode',code);try{window.NativeNotify&&window.NativeNotify.ask()}catch(e){}listen()}
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
 $('jdcCreate').onclick=async()=>{if(J.busy)return;J.busy=true;setMsg('Création…');store.set('liveName',$('jdcName').value.trim());
-  try{await liveClock();const code=newCode(),ex=$('jdcMode').value==='exo';
-    await fb('rooms/_jdc/'+code,'PUT',{host:me(),created:TS,phase:'lobby',mode:ex?'exo':'simple',nExo:+$('jdcNExo').value||12,reps:Math.max(1,+$('jdcReps').value||10),rounds:Math.max(2,+$('jdcRounds').value||6),head:Math.max(5,+$('jdcHead').value||30),
+  try{await liveClock();const code=newCode(),ex=withExo();
+    await fb('rooms/_jdc/'+code,'PUT',{host:me(),created:TS,phase:'lobby',mode:ex?'exo':'simple',nExo:+$('jdcNExo').value||3,reps:Math.max(1,+$('jdcReps').value||10),rounds:Math.max(2,+$('jdcRounds').value||6),head:Math.max(5,+$('jdcHead').value||30),
       p:{[me()]:{n:myName(),d:myD(),hr:run.hr||0,at:TS}}});
     setMsg('');await enter(code)}catch(e){setMsg('Création impossible : '+e.message+'. Vérifie la connexion internet.')}J.busy=false};
 $('jdcJoin').onclick=async()=>{if(J.busy)return;const code=$('jdcCodeIn').value.trim().toUpperCase();if(code.length!==4){setMsg('Tape le code de 4 lettres donné par l\'autre coureur.');return}
