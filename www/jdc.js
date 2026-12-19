@@ -80,7 +80,7 @@ box.innerHTML=`
 </div>`;
 view.insertBefore(box,first);
 first.classList.add('jdc-hide');view.querySelector('.duo-panel:not(#jdcDuoP)').classList.add('jdc-hide');$('oDistV').closest('.stats').classList.add('jdc-hide');
-$('jdcName').value=store.get('liveName','');$('jdcName').onchange=()=>{store.set('liveName',$('jdcName').value.trim());if($('liveName'))$('liveName').value=$('jdcName').value.trim()};
+$('jdcName').value=store.get('liveName','');$('jdcName').onchange=()=>{if(window.setRunnerName)setRunnerName($('jdcName').value);else store.set('liveName',$('jdcName').value.trim())};
 const modeUI=()=>{const ex=$('jdcMode').value==='exo';$('jdcNExoBox').hidden=$('jdcRepsBox').hidden=!ex;$('jdcRoundsBox').hidden=$('jdcHeadBox').hidden=ex};$('jdcMode').onchange=modeUI;
 $('jdcHr').onclick=()=>$('hrconnect').onclick();
 const setMsg=t=>{$('jdcMsg').textContent=t;$('jdcMsg2').textContent=t;$('jdcNet').textContent=t};
@@ -104,7 +104,7 @@ $('jdcCreate').onclick=async()=>{if(J.busy)return;J.busy=true;setMsg('Création�
       p:{[me()]:{n:myName(),d:myD(),hr:run.hr||0,at:TS}}});
     setMsg('');await enter(code)}catch(e){setMsg('Création impossible : '+e.message+'. Vérifie la connexion internet.')}J.busy=false};
 $('jdcJoin').onclick=async()=>{if(J.busy)return;const code=$('jdcCodeIn').value.trim().toUpperCase();if(code.length!==4){setMsg('Tape le code de 4 lettres donné par l\'autre coureur.');return}
-  J.busy=true;setMsg('Connexion…');store.set('liveName',$('jdcName').value.trim());
+  J.busy=true;setMsg('Connexion…');
   try{await liveClock();const r=await fb('rooms/_jdc/'+code);if(!r||!r.phase){setMsg('Aucune partie avec le code '+code+'.');J.busy=false;return}
     const ids=Object.keys(r.p||{});if(!ids.includes(me())&&ids.length>=2){setMsg('Cette partie a déjà deux coureurs.');J.busy=false;return}
     if(r.phase==='fin'){setMsg('Cette partie est terminée.');J.busy=false;return}

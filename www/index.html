@@ -3341,6 +3341,24 @@ roar=function(kind){if(!$('voice').checked||kind!=='rex')return 0;const ac=roarC
 for(const k of Object.keys(T)){try{THUMB[k]=T[k];DDESC[k]=D[k];const b=document.querySelector(`#decors .decor[data-k="${k}"]`);if(!b)continue;b.style.display='';
   b.innerHTML=`<img src="${T[k]}" alt=""><span class="tx"><b>${esc(VR.DEFS[k].name)}</b><small>${esc(D[k])}</small></span>`;b.addEventListener('click',()=>{setTimeout(()=>{reliefCards()},0)})}catch(e){}}})();
 </script>
+<script>
+/* Un seul prénom pour toute l'application : demandé au premier lancement, modifiable dans Mon profil */
+(()=>{const cur=()=>(store.get('liveName','')||store.get('me','')||'').trim();
+  const setName=v=>{v=String(v||'').trim().slice(0,16);const old=cur();store.set('liveName',v);if(!store.get('me','')||store.get('me','')===old)store.set('me',v);
+    ['liveName','jdcName','pfName','me'].forEach(id=>{const e=$(id);if(e&&id!=='me')e.value=v;else if(e)e.value=store.get('me','')});
+    const w=$('pfWelcome');if(w&&v)w.remove();try{renderProfile()}catch(e){}};
+  window.setRunnerName=setName;
+  const pf=$('pfPanel'),h=pf&&pf.querySelector('h2');
+  if(h){const d=document.createElement('div');d.className='settings';d.style.marginBottom='8px';d.innerHTML='<label>Ton prénom<input id="pfName" type="text" maxlength="16" placeholder="Prénom"></label>';h.after(d);
+    $('pfName').value=cur();$('pfName').onchange=()=>setName($('pfName').value)}
+  if(cur()&&!store.get('liveName',''))store.set('liveName',cur());
+  if($('liveName')){$('liveName').value=cur();$('liveName').addEventListener('change',()=>setName($('liveName').value))}
+  if(!cur()){const w=document.createElement('div');w.className='panel';w.id='pfWelcome';
+    w.innerHTML='<h2>Bienvenue</h2><p class="hint" style="margin-top:0">Écris ton prénom : il servira partout dans l\'application (courses à plusieurs, classements, défis, jeu du chat). Tu pourras le changer dans Mon profil.</p><div class="row"><input id="pfWelName" type="text" maxlength="16" placeholder="Ton prénom" style="flex:1"><button class="primary" id="pfWelOk">Enregistrer</button></div>';
+    const v=$('view-prep');v.insertBefore(w,v.firstElementChild);$('pfWelOk').onclick=()=>{const x=$('pfWelName').value.trim();if(x)setName(x);else $('pfWelName').focus()};
+    $('pfWelName').addEventListener('keydown',e=>{if(e.key==='Enter')$('pfWelOk').onclick()})}
+})();
+</script>
 <script src="jdc.js"></script>
 <script>/* profil redessiné une fois tous les scripts chargés */try{renderProfile()}catch(e){}</script>
 </body>
