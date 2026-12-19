@@ -1335,10 +1335,19 @@ function incUI(){const p=PTS();document.querySelectorAll('.incU').forEach(e=>e.t
   document.querySelectorAll('.fs-ctl').forEach(c=>c.style.gridTemplateColumns=c.querySelector('[data-v=auto]')&&p?'64px repeat(3,1fr)':'');['incMin','incMax','incHill'].forEach(i=>$(i).step=p?1:0.5)}
 function adjInc(d){incAdj=d===null?0:Math.max(-20,Math.min(20,Math.round((incAdj+d)/ISTEP())*ISTEP()));run.sentAt=0;run.sentInc=null;if(run.state==='running')run.inc=targetInc(wrapX(run.dist));render()}
 function applySpeed(v){run.target=v;if(run.state==='running'){if(bt.ok)setSpeed(v);else run.speed=v}}
+/* compteur de répétitions : « 3 sur 10 » dans une série d'efforts identiques (10 x 400 m…) */
+function repInfo(steps,i){const s=steps&&steps[i];if(!s||(s.type!=='work'&&s.type!=='rec'))return null;
+  let j=i;if(s.type==='rec'){j=i-1;while(j>=0&&steps[j].type==='rec')j--;if(j<0||steps[j].type!=='work')return null}
+  const key=w=>(w.dist||0)+'|'+(w.dur||0),k0=key(steps[j]),same=w=>w.type==='rec'||(w.type==='work'&&key(w)===k0);
+  let a=j,b=j;while(a>0&&same(steps[a-1]))a--;while(b<steps.length-1&&same(steps[b+1]))b++;
+  let n=0,tot=0;for(let k=a;k<=b;k++)if(steps[k].type==='work'){tot++;if(k<=j)n++}
+  return tot>1?{n,tot,rec:s.type==='rec'}:null}
+function repText(steps,i){const r=repInfo(steps,i);if(!r)return'';const en=EN();return r.rec?(en?`${r.n} of ${r.tot} done`:`${r.n} sur ${r.tot} ${r.n>1?'faits':'fait'}`):(en?`${r.n} of ${r.tot}`:`${r.n} sur ${r.tot}`)}
 function enterStep(i){run.step=i;run.stepT=0;run.stepD=0;run.hrAdj=0;
   if(i>=workout.steps.length){run.step=workout.steps.length;say('Séance terminée. Bravo. Tu peux marcher pour récupérer.',`Workout complete. Well done. You can walk to recover. Remember today's word: ${dayWord().w}.`);log('Séance terminée');applySpeed(5);$('skip').disabled=true;renderSteps();return}
   const s=workout.steps[i];if(s.ramp){const V=k=>+$(k).value,r=s.ramp[0]==='%'?[V('v10k')*s.ramp[1]/100,V('v10k')*s.ramp[2]/100]:s.ramp;s.v=Math.round(r[0]*10)/10}applySpeed(s.v);run.sentAt=0;
-  say(`${s.label}, ${durWords(s)}, ${spk(s.v)} kilomètres par heure${isHill(s)?', pente en plus':''}`,`${enLabel(s.label)}, ${durEn(s)}, ${fmtEn(s.v)} kilometres per hour${isHill(s)?', extra incline':''}`);renderSteps()}
+  const rp=s.type==='work'?repInfo(workout.steps,i):null;
+  say(`${rp?`Répétition ${rp.n} sur ${rp.tot}. `:''}${s.label}, ${durWords(s)}, ${spk(s.v)} kilomètres par heure${isHill(s)?', pente en plus':''}`,`${rp?`Rep ${rp.n} of ${rp.tot}. `:''}${enLabel(s.label)}, ${durEn(s)}, ${fmtEn(s.v)} kilometres per hour${isHill(s)?', extra incline':''}`);renderSteps()}
 let wake=null;async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
 $('start').onclick=async()=>{if(!route){show('prep');return}if(run.state==='running')return;
   if(!bt.ok&&!$('simu').checked){$('bthint').textContent="Connecte d'abord le tapis : ton point n'avance qu'avec lui. Pour un simple essai, coche « Simulation sans tapis ».";$('bthint').scrollIntoView({block:'center',behavior:'smooth'});say("Connecte d'abord le tapis.",'Connect the treadmill first.');return}
@@ -1451,7 +1460,7 @@ function renderSteps(){const sel=$('wsel').value,box=$('steppanel');
   $('stBar').innerHTML=steps.map((s,k)=>`<i class="${s.type==='work'?'w':''} ${k<i?'done':''} ${k===i?'cur':''}" style="flex:${stepSec(s)/totalSec}"></i>`).join('');
   const s=steps[i],n=steps[i+1]??(i<0?steps[0]:null);
   box.classList.toggle('work',!!s&&s.type==='work');
-  $('stNow').textContent=s?`${s.label} · ${fmt(s.v)} km/h`:(i>=steps.length?'Séance terminée':'Prêt : '+steps.length+(steps.length>1?' étapes, ':' étape, ')+clock(totalSec));
+  $('stNow').textContent=s?`${s.label}${repText(steps,i)?' · '+repText(steps,i):''} · ${fmt(s.v)} km/h`:(i>=steps.length?'Séance terminée':'Prêt : '+steps.length+(steps.length>1?' étapes, ':' étape, ')+clock(totalSec));
   $('stNext').textContent=n?`Ensuite : ${n.label}, ${n.dist?(n.dist>=1000?fmt(n.dist/1000,1)+' km':n.dist+' m'):clock(n.dur)} à ${fmt(n.v)} km/h`:(s?'Dernière étape':'');
   renderLeft()}
 function renderLeft(){const s=curStep();if(!s){$('stLeft').textContent=run.step<0?'':'✓';return}
