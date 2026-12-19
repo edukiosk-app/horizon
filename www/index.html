@@ -1839,7 +1839,7 @@ $('oUpload').onclick=async()=>{const m=$('oMsg');m.textContent='Envoi…';
     await iv(`/athlete/${ivAth()}/activities?name=${encodeURIComponent($('oName').value||'Course dehors')}&description=${encodeURIComponent('Course dehors avec Treadverse')}`,{method:'POST',body:fd});
     m.textContent='Course envoyée dans Intervals.icu.';$('oUpload').disabled=true}catch(e){m.textContent='Envoi impossible : '+e.message+'.'}};
 
-if(window.HORIZON_ANDROID){$('tab-out').hidden=true;$('oGpsNote').textContent=''}
+if(window.HORIZON_ANDROID){$('oGpsNote').textContent=''}
 /* ---------- sauvegarde et restauration ---------- */
 const BK_KEYS=['refAge','refSex','refLvl','hrMax','coach','vcoach','hist','liveName','fbUrl','goalRoute','routes','runs','watchRuns','workouts','settings','profile','friend','calib','me','lang','voice','zen','mapStyle','ivId'];
 $('bkExport').onclick=async()=>{const data={app:'Treadverse',version:1,date:new Date().toISOString(),data:{}};BK_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)data.data[k]=v}catch(e){}});
@@ -3341,6 +3341,7 @@ roar=function(kind){if(!$('voice').checked||kind!=='rex')return 0;const ac=roarC
 for(const k of Object.keys(T)){try{THUMB[k]=T[k];DDESC[k]=D[k];const b=document.querySelector(`#decors .decor[data-k="${k}"]`);if(!b)continue;b.style.display='';
   b.innerHTML=`<img src="${T[k]}" alt=""><span class="tx"><b>${esc(VR.DEFS[k].name)}</b><small>${esc(D[k])}</small></span>`;b.addEventListener('click',()=>{setTimeout(()=>{reliefCards()},0)})}catch(e){}}})();
 </script>
+<script src="jdc.js"></script>
 <script>/* profil redessiné une fois tous les scripts chargés */try{renderProfile()}catch(e){}</script>
 </body>
 

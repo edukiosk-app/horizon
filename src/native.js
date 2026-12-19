@@ -5,6 +5,7 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
+import { LocalNotifications } from '@capacitor/local-notifications';
 
 if (Capacitor.isNativePlatform()) {
   const NAMES = { heart_rate: 0x180d, heart_rate_measurement: 0x2a37, fitness_machine: 0x1826 };
@@ -80,6 +81,18 @@ if (Capacitor.isNativePlatform()) {
   window.NativeTTS = {
     speak: (text, lang, rate) => TextToSpeech.speak({ text, lang, rate: rate || 1.0, pitch: 1.0, volume: 1.0, category: 'playback', queueStrategy: 1 }).catch(() => {}),
     stop: () => TextToSpeech.stop().catch(() => {}),
+  };
+  // Notifications du jeu du chat : affichées sur le téléphone, recopiées sur la montre par Zepp ou Garmin Connect
+  let notifReady = null, notifId = 1;
+  window.NativeNotify = {
+    ask: () => (notifReady = notifReady || (async () => {
+      const p = await LocalNotifications.requestPermissions();
+      await LocalNotifications.createChannel({ id: 'jdc', name: 'Jeu du chat', description: 'Rôle et exercice à chaque manche', importance: 5, visibility: 1, vibration: true });
+      return p.display === 'granted';
+    })().catch(() => false)),
+    show: async (title, body) => {
+      try { await window.NativeNotify.ask(); await LocalNotifications.schedule({ notifications: [{ id: notifId++, title, body, channelId: 'jdc' }] }); } catch (e) {}
+    },
   };
   window.HORIZON_ANDROID = true;
   document.documentElement.classList.add('android');
